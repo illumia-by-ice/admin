@@ -15,6 +15,8 @@ export interface BlogPost {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  /** Set on save responses: true when app users are being notified about this post. */
+  announcementScheduled?: boolean;
 }
 
 export interface BlogInput {
@@ -26,6 +28,8 @@ export interface BlogInput {
   author?: string | null;
   tags?: string[];
   status: BlogStatus;
+  /** Push the post to app users on its first publish. Ignored once a post has been published. */
+  notify_users?: boolean;
 }
 
 export interface BlogListResponse {

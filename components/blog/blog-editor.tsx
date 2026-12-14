@@ -35,6 +35,9 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
   const [cover, setCover] = useState(post?.cover_src ?? "")
   const [content, setContent] = useState(post?.content ?? "")
   const [published, setPublished] = useState(post?.status === "published")
+  // Announcing is only possible on a post's first publish.
+  const canAnnounce = !post?.published_at
+  const [notifyUsers, setNotifyUsers] = useState(canAnnounce)
 
   const upload = useMutation({ mutationFn: uploadBlogImage })
 
@@ -49,6 +52,7 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
         author: author.trim() || null,
         tags: tags.split(",").map((tag) => tag.trim()).filter(Boolean),
         status: published ? ("published" as const) : ("draft" as const),
+        notify_users: published && canAnnounce && notifyUsers,
       }
       return post ? updateBlogPost(post.id, input) : createBlogPost(input)
     },
@@ -57,7 +61,12 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
       queryClient.invalidateQueries({ queryKey: ["blog-post", saved.id] })
       toast({
         title: saved.status === "published" ? "Post published" : "Draft saved",
-        description: saved.status === "published" ? "It is now live on the website." : "It is not visible on the website yet.",
+        description:
+          saved.status !== "published"
+            ? "It is not visible on the website yet."
+            : saved.announcementScheduled
+              ? "It is now live on the website, and app users are being notified."
+              : "It is now live on the website.",
       })
       router.push("/dashboard/blog")
     },
@@ -128,6 +137,11 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
         </div>
         <div className="flex items-center gap-4">
           <label className="flex items-center gap-2 text-sm"><Switch checked={published} onCheckedChange={setPublished} />{published ? "Published" : "Draft"}</label>
+          {published && canAnnounce && (
+            <label className="flex items-center gap-2 text-sm" title="Sends a push notification to every app user. Tapping it opens the post. Only sent once, on first publish.">
+              <Switch checked={notifyUsers} onCheckedChange={setNotifyUsers} />Notify app users
+            </label>
+          )}
           <Button onClick={submit} disabled={save.isPending}>{save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{post ? "Save changes" : published ? "Publish" : "Save draft"}</Button>
         </div>
       </div>
