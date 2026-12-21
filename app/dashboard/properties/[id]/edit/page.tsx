@@ -15,10 +15,12 @@ import {
   Building,
   Plus,
   X,
+  Bell,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -80,6 +82,7 @@ export default function EditPropertyPage() {
   const [selectedImages, setSelectedImages] = useState<File[]>([])
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
   const [existingImages, setExistingImages] = useState<PropertyImage[]>([])
+  const [notifyUsers, setNotifyUsers] = useState(false)
   const [propertyData, setPropertyData] = useState({
     title: "",
     description: "",
@@ -110,6 +113,7 @@ export default function EditPropertyPage() {
       // Reset new images after successful update
       setSelectedImages([])
       setImagePreviews([])
+      setNotifyUsers(false)
       if (fileInputRef.current) {
         fileInputRef.current.value = ""
       }
@@ -296,6 +300,7 @@ export default function EditPropertyPage() {
       youtube: propertyData.youtube_link || "", // Note: API expects 'youtube', not 'youtube_link'
       lat: property?.lat || 0,
       lon: property?.lon || 0,
+      notify_users: notifyUsers,
     }
 
     // Prepare existing images to keep
@@ -723,7 +728,23 @@ export default function EditPropertyPage() {
               </div>
             </TabsContent>
           </Tabs>
-          
+
+          <div className="mt-6 flex items-center justify-between gap-4 rounded-lg border p-4">
+            <div>
+              <Label htmlFor="notify-users" className="flex items-center gap-2">
+                <Bell className="h-4 w-4" /> Notify users
+              </Label>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Send push and in-app announcements about this update.
+              </p>
+            </div>
+            <Switch
+              id="notify-users"
+              checked={notifyUsers}
+              onCheckedChange={setNotifyUsers}
+            />
+          </div>
+
           <div className="flex justify-end gap-4 mt-6 pt-6 border-t">
             <Button variant="outline" asChild>
               <Link href="/dashboard/properties">Cancel</Link>

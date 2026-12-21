@@ -40,12 +40,11 @@ import {
   Package,
   Star,
   Sparkles,
-  Bell,
 } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { useToast } from "@/hooks/use-toast"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import AddDialog from "@/components/admin/add-dialog"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { 
   getProducts, 
@@ -644,19 +643,20 @@ export default function ProductsPage() {
       </Card>
 
       {/* Create Product Dialog */}
-      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent className="h-[95vh] overflow-y-scroll sm:max-w-[700px]">
-          <DialogHeader>
-            <DialogTitle>Add New Product</DialogTitle>
-            <DialogDescription>Fill in the details to create a new product listing</DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-6 py-4">
-            <Tabs defaultValue="basic" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                <TabsTrigger value="media">Media</TabsTrigger>
-              </TabsList>
-              <TabsContent value="basic" className="space-y-4 pt-4">
+      <AddDialog
+        onOpen={isCreateDialogOpen}
+        onOpenChange={setIsCreateDialogOpen}
+        title="Add New Product"
+        description="Fill in the details to create a new product listing"
+        tabs={[
+          { value: "basic", label: "Basic Info" },
+          { value: "media", label: "Media" },
+        ]}
+        tabContent={[
+          {
+            value: "basic",
+            content: (
+              <div className="space-y-4 pt-4">
                 <div className="grid gap-2">
                   <Label htmlFor="title">Product Title</Label>
                   <Input
@@ -748,25 +748,8 @@ export default function ProductsPage() {
                     onChange={(e) => setNewProduct({ ...newProduct, city: e.target.value })}
                   />
                 </div>
-                <div className="grid gap-3 rounded-lg border p-4">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <Label htmlFor="notify-users" className="flex items-center gap-2">
-                        <Bell className="h-4 w-4" /> Notify users
-                      </Label>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        Send push, in-app, and email announcements when this product is created.
-                      </p>
-                    </div>
-                    <Switch
-                      id="notify-users"
-                      checked={newProduct.notifyUsers}
-                      onCheckedChange={(checked) =>
-                        setNewProduct({ ...newProduct, notifyUsers: checked })
-                      }
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-4 border-t pt-3">
+                <div className="grid gap-2">
+                  <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
                     <div>
                       <Label htmlFor="featured-product" className="flex items-center gap-2">
                         <Sparkles className="h-4 w-4" /> Feature product
@@ -784,8 +767,13 @@ export default function ProductsPage() {
                     />
                   </div>
                 </div>
-              </TabsContent>
-              <TabsContent value="media" className="space-y-4 pt-4">
+              </div>
+            ),
+          },
+          {
+            value: "media",
+            content: (
+              <div className="space-y-4 pt-4">
                 <div className="grid gap-2">
                   <Label>Product Images</Label>
                   <div className="flex flex-wrap gap-4">
@@ -831,19 +819,19 @@ export default function ProductsPage() {
                     Upload product images (max 5 images, 2MB each). Supported formats: JPG, PNG, GIF
                   </p>
                 </div>
-              </TabsContent>
-            </Tabs>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)} disabled={createProductMutation.isPending}>
-              Cancel
-            </Button>
-            <Button onClick={handleCreateProduct} disabled={createProductMutation.isPending}>
-              {createProductMutation.isPending ? "Creating..." : "Create Product"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+              </div>
+            ),
+          },
+        ]}
+        continueButtonText={createProductMutation.isPending ? "Creating..." : "Create Product"}
+        onContinue={handleCreateProduct}
+        onCancel={() => setIsCreateDialogOpen(false)}
+        continueButtonDisabled={createProductMutation.isPending}
+        checked={newProduct.notifyUsers}
+        onCheckedChange={(checked) =>
+          setNewProduct({ ...newProduct, notifyUsers: checked })
+        }
+      />
 
       {/* View Product Dialog */}
       <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>

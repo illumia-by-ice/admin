@@ -80,6 +80,7 @@ import {
   type PropertiesResponse,
   type PropertyFormData,
 } from "@/lib/api/dashboard";
+import AddDialog from "@/components/admin/add-dialog";
 
 // Define predefined amenities with categories
 const PREDEFINED_AMENITIES = {
@@ -143,6 +144,7 @@ export default function PropertiesPage() {
     beds: 0,
     bedrooms: 0,
     youtube_link: "",
+    notifyUsers: true,
   });
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -301,6 +303,7 @@ export default function PropertiesPage() {
         beds: 0,
         bedrooms: 0,
         youtube_link: "",
+        notifyUsers: true,
       });
       setSelectedAmenities([]);
       setSelectedImages([]);
@@ -460,6 +463,7 @@ export default function PropertiesPage() {
       bedrooms: newProperty.bedrooms,
       bathrooms: newProperty.bathrooms,
       youtube_link: newProperty.youtube_link || undefined,
+      notify_users: newProperty.notifyUsers,
     };
 
     // Create FormData according to PropertyFormData interface
@@ -917,22 +921,21 @@ export default function PropertiesPage() {
       </Card>
 
       {/* Create Property Dialog */}
-      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent className="h-[95vh] overflow-y-scroll sm:max-w-[700px]">
-          <DialogHeader>
-            <DialogTitle>Add New Property</DialogTitle>
-            <DialogDescription>
-              Fill in the details to create a new property listing
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-6 py-4">
-            <Tabs defaultValue="basic" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                <TabsTrigger value="details">Details</TabsTrigger>
-                <TabsTrigger value="media">Media</TabsTrigger>
-              </TabsList>
-              <TabsContent value="basic" className="space-y-4 pt-4">
+      <AddDialog
+        onOpen={isCreateDialogOpen}
+        onOpenChange={setIsCreateDialogOpen}
+        title="Add New Property"
+        description="Fill in the details to create a new property listing"
+        tabs={[
+          { value: "basic", label: "Basic Info" },
+          { value: "details", label: "Details" },
+          { value: "media", label: "Media" },
+        ]}
+        tabContent={[
+          {
+            value: "basic",
+            content: (
+              <div className="space-y-4 pt-4">
                 <div className="grid gap-2">
                   <Label htmlFor="title">Property Title</Label>
                   <Input
@@ -1033,8 +1036,13 @@ export default function PropertiesPage() {
                     </Select>
                   </div>
                 </div>
-              </TabsContent>
-              <TabsContent value="details" className="space-y-4 pt-4">
+              </div>
+            ),
+          },
+          {
+            value: "details",
+            content: (
+              <div className="space-y-4 pt-4">
                 <div className="grid gap-2">
                   <Label htmlFor="address">Address</Label>
                   <Input
@@ -1161,8 +1169,13 @@ export default function PropertiesPage() {
                     />
                   </div>
                 </div>
-              </TabsContent>
-              <TabsContent value="media" className="space-y-4 pt-4">
+              </div>
+            ),
+          },
+          {
+            value: "media",
+            content: (
+              <div className="space-y-4 pt-4">
                 <div className="grid gap-2">
                   <Label htmlFor="youtube_link">YouTube Link</Label>
                   <div className="flex items-center gap-2">
@@ -1263,28 +1276,21 @@ export default function PropertiesPage() {
                       </Button>
                     )}
                   </div>
-                </div>
-              </TabsContent>
-            </Tabs>
-          </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setIsCreateDialogOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleCreateProperty}
-              disabled={createPropertyMutation.isPending}
-            >
-              {createPropertyMutation.isPending
-                ? "Creating..."
-                : "Create Property"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+                </div >
+              </div>
+            ),
+          }
+        ]}
+        continueButtonText={createPropertyMutation.isPending
+          ? "Creating..."
+          : "Create Property"}
+        onContinue={handleCreateProperty}
+        onCancel={() => setIsCreateDialogOpen(false)}
+        checked={newProperty.notifyUsers}
+        onCheckedChange={(checked) =>
+          setNewProperty({ ...newProperty, notifyUsers: checked })
+        }
+      />
 
       {/* View Property Dialog */}
       <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
@@ -1468,6 +1474,6 @@ export default function PropertiesPage() {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </div >
   );
 }
