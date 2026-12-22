@@ -169,7 +169,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     },
     // { href: "/dashboard/files", icon: <ImageIcon className="h-4 w-4" />, title: "Files" },
     // { href: "/dashboard/reviews", icon: <FileText className="h-4 w-4" />, title: "Reviews" },
-    // { href: "/dashboard/notifications", icon: <Bell className="h-4 w-4" />, title: "Notifications" },
+    { href: "/dashboard/notifications", icon: <Bell className="h-4 w-4" />, title: "Notifications" },
     // { href: "/dashboard/transactions", icon: <CreditCard className="h-4 w-4" />, title: "Transactions" },
     { href: "/dashboard/verification", icon: <FileCheck className="h-4 w-4" />, title: "Verification" },
     {
